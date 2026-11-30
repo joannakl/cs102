@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 280" width="380" height="280">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888888"/></marker><marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57068c"/></marker><marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e07a1f"/></marker></defs>
+<line x1="220" y1="50" x2="150" y2="125" stroke="#888888" stroke-width="1.5"/>
+<line x1="220" y1="50" x2="290" y2="125" stroke="#e07a1f" stroke-width="3.5"/>
+<line x1="150" y1="125" x2="105" y2="200" stroke="#888888" stroke-width="1.5"/>
+<line x1="290" y1="125" x2="340" y2="200" stroke="#e07a1f" stroke-width="3.5"/>
+<circle cx="220" cy="50" r="26" fill="#eee6f3" stroke="#57068c" stroke-width="1.5"/>
+<text x="220" y="52" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#333333" text-anchor="middle" font-weight="bold" font-style="normal">70</text>
+<text x="220" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57068c" text-anchor="middle" font-weight="normal" font-style="normal">C</text>
+<circle cx="150" cy="125" r="26" fill="#eee6f3" stroke="#57068c" stroke-width="1.5"/>
+<text x="150" y="127" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#333333" text-anchor="middle" font-weight="bold" font-style="normal">60</text>
+<text x="150" y="141" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57068c" text-anchor="middle" font-weight="normal" font-style="normal">D</text>
+<circle cx="290" cy="125" r="26" fill="#fcebd9" stroke="#e07a1f" stroke-width="3.5"/>
+<text x="290" y="127" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#333333" text-anchor="middle" font-weight="bold" font-style="normal">80</text>
+<text x="290" y="141" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57068c" text-anchor="middle" font-weight="normal" font-style="normal">B</text>
+<circle cx="105" cy="200" r="26" fill="#eee6f3" stroke="#57068c" stroke-width="1.5"/>
+<text x="105" y="202" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#333333" text-anchor="middle" font-weight="bold" font-style="normal">0</text>
+<text x="105" y="216" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57068c" text-anchor="middle" font-weight="normal" font-style="normal">F</text>
+<circle cx="340" cy="200" r="26" fill="#eee6f3" stroke="#57068c" stroke-width="1.5"/>
+<text x="340" y="202" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#333333" text-anchor="middle" font-weight="bold" font-style="normal">90</text>
+<text x="340" y="216" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57068c" text-anchor="middle" font-weight="normal" font-style="normal">A</text>
+<text x="5" y="20" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#e07a1f" text-anchor="start" font-weight="bold" font-style="normal">floorKey(87)</text>
+<text x="5" y="38" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#333333" text-anchor="start" font-weight="normal" font-style="normal">87 > 70: go right</text>
+<text x="5" y="54" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#333333" text-anchor="start" font-weight="normal" font-style="normal">87 > 80: go right</text>
+<text x="5" y="70" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#333333" text-anchor="start" font-weight="normal" font-style="normal">87 &lt; 90: no left child</text>
+<text x="5" y="268" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#e07a1f" text-anchor="start" font-weight="bold" font-style="normal">answer: 80 (“B”)</text>
+</svg>
