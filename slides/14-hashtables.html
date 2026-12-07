@@ -2014,6 +2014,98 @@ Some of the methods (from the `NavigableMap` interface), all O(log N):
 
 ---
 
+## `LinkedHashMap<K,V>`: a Hash Map with an Order
+
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/LinkedHashMap.html
+
+- `class LinkedHashMap<K,V> extends HashMap<K,V> implements Map<K,V>`
+
+- a `HashMap` __plus a doubly linked list__ that runs through all of its entries,
+
+- the list remembers the order in which keys were __inserted__, so iterating over the map
+  always gives the keys in that order (re-inserting a key that is already there does not move it).
+
+--
+
+```java
+Map<String, Integer> hm  = new HashMap<>();
+Map<String, Integer> lhm = new LinkedHashMap<>();
+for (String s : List.of("pear", "fig", "kiwi", "plum")) {
+    hm.put(s, s.length());
+    lhm.put(s, s.length());
+}
+System.out.println(hm.keySet());     // [plum, pear, kiwi, fig]   order decided by the hash codes
+System.out.println(lhm.keySet());    // [pear, fig, kiwi, plum]   insertion order
+
+lhm.put("pear", 99);                 // existing key: value replaced, position unchanged
+System.out.println(lhm.keySet());    // [pear, fig, kiwi, plum]
+```
+
+---
+
+## `LinkedHashMap`: Access Order and Performance
+
+Instead of insertion order, a `LinkedHashMap` can keep its entries in __access order__:
+every `get` or `put` of a key moves that key to the end of the list.
+
+```java
+LinkedHashMap<String, Integer> m = new LinkedHashMap<>(16, 0.75f, true);  // true = access order
+m.put("a", 1);  m.put("b", 2);  m.put("c", 3);
+m.get("a");                          // "a" was used most recently: it moves to the end
+System.out.println(m.keySet());      // [b, c, a]
+```
+
+The first key in the list is then the __least recently used__ one (we will use this for a cache).
+
+--
+
+__Performance__
+
+- `get`, `put`, `remove`: __O(1) on average__, just like `HashMap`,
+- a little more memory (two extra references per entry) and a little more work per operation
+  (the list has to be updated too),
+- iterating over all keys takes time proportional to the __number of entries__.
+  (Iterating over a `HashMap` has to visit every array location, including the empty ones.)
+
+---
+
+## How Can a Linked List Be O(1)?
+
+.with-pic[
+.text[
+Each entry belongs to __two__ structures at once:
+
+- the __hash table__ (array + chains) finds an entry by its key,
+- the __doubly linked list__ (`head`, `tail`, and `before` / `after` references in every entry)
+  keeps the order.
+
+.smaller[
+```java
+// in the Java library (simplified):
+static class Entry<K, V> extends HashMap.Node<K, V> {
+    Entry<K, V> before, after;       // neighbors in the order list
+}
+```
+]
+]
+.pic[<img src="img/14/linkedhashmap.svg" width="300px" alt="linkedhashmap">]
+]
+
+--
+
+A linked list is slow only when we have to __search__ it. Here the hash table does the searching:
+
+| operation | hash table part | list part |
+|-----------|-----------------|-----------|
+| `put` (new key) | add the entry: O(1) average | append after `tail`: O(1) |
+| `remove` | find the entry: O(1) average | unlink it using `before` and `after`: O(1) |
+| `get` (access order) | find the entry: O(1) average | unlink it, append after `tail`: O(1) |
+
+.smaller[Why doubly linked? To unlink an entry we need its predecessor. With only `after` references,
+finding the predecessor would mean walking the list from `head`: O(N).]
+
+---
+
 ## Choosing a Map
 
 | | `HashMap` | `LinkedHashMap` | `TreeMap` |
