@@ -1,8 +1,9 @@
 # CSCI-UA 102 Final Exam: Practice Question Pool
 
-This pool covers the material taught after the midterm. It is organized by topic,
-and each question is tagged with the topic and sub-topic it covers. An answer key
-follows the questions.
+This pool covers the material of the whole semester. Sections A–I cover the topics
+taught after the midterm, and sections J–O cover the topics taught before it.
+It is organized by topic, and each question is tagged with the topic and sub-topic
+it covers. An answer key follows the questions.
 
 Unless a question says otherwise, use these conventions:
 
@@ -27,6 +28,12 @@ Unless a question says otherwise, use these conventions:
 | G | Priority Queues and Binary Heaps | 79 – 89 |
 | H | Hash Tables and Maps | 90 – 109 |
 | I | Graphs | 110 – 122 |
+| J | Java Programs in Memory: Stack and Heap | 123 – 132 |
+| K | Algorithm Performance and Big-O | 133 – 138 |
+| L | Singly Linked Lists | 139 – 151 |
+| M | Array-Based Lists and Amortized Analysis | 152 – 158 |
+| N | Doubly and Circular Linked Lists, Iterators, Generics | 159 – 167 |
+| O | Stacks and Queues: Implementations | 168 – 179 |
 
 ---
 
@@ -1685,6 +1692,835 @@ Assume that the neighbors of each node may be stored in **any** order. Mark all 
 - [ ] `A, B, C, D, E, G, F`
 
 ---
+
+## Section J: Java Programs in Memory: Stack and Heap
+
+For the questions in this section, assume that a `char` takes 2 bytes, an `int` takes 4 bytes, a `double` takes 8 bytes, and a memory address (a reference) takes 8 bytes.
+
+### Question 123
+**Topic:** Java memory: arrays
+
+(a) How many bytes are allocated for the elements of each array? Do not count any array header.
+`new int[25]`, `new double[10]`, `new char[12]`, `new String[6]` (count only the reference slots).
+(b) `int[] a = new int[25];` starts at address 2000. What is the address of `a[7]`? Of the last element?
+(c) `Point[] pts = new Point[5];` starts at address 6000. What is the address of `pts[3]`? Does the answer change after `pts[3] = new Point(7, 8);`?
+
+### Question 124
+**Topic:** Java memory: stack vs. heap
+
+The code below is inside a method. For each item, state whether it is stored on the stack or on the heap.
+
+```java
+int count = 102;
+Point p = new Point(1, 2);
+int[] nums = new int[5];
+Point[] pts = new Point[3];
+pts[0] = new Point(3, 4);
+```
+
+(a) `count` (b) the reference `p` (c) the `Point` object that `p` refers to (d) the `x` field of that object
+(e) the reference `nums` (f) `nums[2]` (g) `pts[0]` (h) the `Point` object that `pts[0]` refers to
+
+### Question 125
+**Topic:** Java memory: references and aliasing
+
+`Circle` has a public field `radius` and a constructor that sets it.
+
+```java
+Circle a = new Circle(4);
+Circle b = new Circle(9);
+Circle c = a;
+c.radius = 12;
+a = b;
+b.radius = 3;
+b = c;
+System.out.println(a.radius + " " + b.radius + " " + c.radius);
+```
+
+What is printed? How many `Circle` objects exist? Draw the references after the last assignment.
+
+### Question 126
+**Topic:** Java memory: `==` vs. `equals`
+
+`Point` has public fields `x` and `y`, and its `equals` method compares both coordinates.
+
+```java
+Point p1 = new Point(3, 5);
+Point p2 = new Point(3, 5);
+Point p3 = p1;
+p3.y = 8;
+System.out.println(p1 == p2);
+System.out.println(p1.equals(p2));
+System.out.println(p1 == p3);
+System.out.println(p2.equals(new Point(3, 5)));
+System.out.println(p1.y);
+```
+
+What is printed? How many `Point` objects are created on the heap?
+
+### Question 127
+**Topic:** Java memory: pass-by-value
+
+```java
+public static void main(String[] args) {
+    int n = 4;
+    int[] data = {1, 2, 3};
+    change(n, data);
+    System.out.println(n + " " + data[0] + " " + data[1]);
+}
+static void change(int k, int[] arr) {
+    k = k * 10;
+    arr[0] = k;
+    arr = new int[]{7, 8, 9};
+    arr[1] = 100;
+}
+```
+
+(a) What is printed?
+(b) Which variables are in the stack frame for `main`? For `change`?
+(c) What happens to the array `{7, 100, 9}` after `change` returns?
+
+### Question 128
+**Topic:** Java memory: swapping
+
+```java
+static void swap(Point a, Point b)  { Point t = a; a = b; b = t; }
+static void swapX(Point a, Point b) { int t = a.x; a.x = b.x; b.x = t; }
+
+Point p = new Point(1, 1);
+Point q = new Point(2, 2);
+swap(p, q);
+System.out.println(p.x + " " + q.x);
+swapX(p, q);
+System.out.println(p.x + " " + q.x);
+```
+
+What is printed? Explain why one method has a visible effect and the other does not.
+
+### Question 129
+**Topic:** Java memory: stack frames
+
+```java
+static void main(String[] args) { a(); }
+static void a()      { b(1); c(); }
+static void b(int x) { if (x < 3) b(x + 1); }
+static void c()      { b(2); }
+```
+
+(a) Show the stack frames (bottom to top) at the moment `b(3)` starts for the first time.
+(b) What is the largest number of frames on the stack at the same time?
+(c) How many stack frames are created in total while the program runs?
+
+### Question 130
+**Topic:** Java memory: stack frame contents
+
+```java
+static int countVowels(String s, boolean ignoreY) {
+    int count = 0;
+    String vowels = "aeiou";
+    for (int i = 0; i < s.length(); i++) {
+        char ch = s.charAt(i);
+        if (vowels.indexOf(ch) >= 0) count++;
+    }
+    return count;
+}
+```
+
+How many local variables (including parameters) does the stack frame for `countVowels` hold? Which of them are references?
+Where is the `String` object `"aeiou"` stored?
+
+### Question 131
+**Topic:** Java memory: arrays of objects
+
+```java
+Circle[] cs = new Circle[6];
+for (int i = 0; i < 4; i++)
+    cs[i] = new Circle(i + 1);
+cs[4] = cs[1];
+cs[1] = null;
+cs[0] = cs[3];
+```
+
+(a) How many `Circle` objects are created?
+(b) Draw the array and show which object (by radius) each element refers to.
+(c) How many different `Circle` objects can still be reached through the array? Which object is garbage?
+(d) If `cs` starts at address 6000, what is the address of `cs[4]`?
+
+### Question 132
+**Topic:** Java memory: concepts
+
+Mark all the statements that are true.
+
+- [ ] Local variables of primitive types are stored on the stack.
+- [ ] Every object created with `new` is stored on the heap.
+- [ ] A heap object is deleted as soon as the method that created it returns.
+- [ ] Infinite recursion eventually causes a `StackOverflowError`.
+- [ ] An `int` array declared inside a method stores its elements on the stack.
+- [ ] `javac` compiles source code into bytecode, which is executed by the Java Virtual Machine.
+
+---
+
+## Section K: Algorithm Performance and Big-O
+
+### Question 133
+**Topic:** Performance: the phone-book search
+
+A phone book is searched with three algorithms: *Take 1* (turn one page at a time), *Take 2* (turn two pages at a time and go back one page if you overshoot),
+and *Take 3* (open in the middle and throw away the half that cannot contain the name).
+
+(a) For a 1,000-page phone book, what is the largest number of pages each algorithm looks at (approximately)?
+(b) Answer the same question for a 1,000,000-page phone book.
+(c) Give the Big-O running time of each algorithm.
+
+### Question 134
+**Topic:** Performance: Big-O of code fragments
+
+Give the Big-O running time of each fragment in terms of `n`.
+
+```java
+// (a)
+for (int i = 0; i < n; i++) sum += a[i];
+// (b)
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++) sum += i * j;
+// (c)
+while (n > 1) n = n / 2;
+// (d)
+for (int i = 0; i < n; i++)
+    for (int j = i; j < n; j++) sum++;
+// (e)
+x = a[n / 2];
+// (f)
+for (int i = 1; i < n; i *= 2)
+    for (int j = 0; j < n; j++) sum++;
+// (g)
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < 5; j++) sum++;
+```
+
+### Question 135
+**Topic:** Performance: operations on sorted data
+
+(a) An array holds `n ≥ 2` distinct numbers sorted from smallest to largest in indexes `0 ... size-1`, and `size` is known.
+Mark all the operations that are **O(1)**.
+
+- [ ] find the smallest value
+- [ ] find the largest value
+- [ ] find the median
+- [ ] remove the largest value
+- [ ] remove the smallest value (the remaining values must start at index 0)
+- [ ] insert a new value so that the array stays sorted
+- [ ] decide whether a given value is in the array
+
+(b) The same values are stored in a sorted **singly** linked list with `head` and `tail` references. Which of the operations above are O(1) now?
+
+### Question 136
+**Topic:** Performance: growth rates
+
+An algorithm takes 2 seconds on an input of size 1,000,000. Approximately how long does it take on an input of size 4,000,000 if its running time is
+(a) O(n)? (b) O(n²)? (c) O(log n)? (d) O(1)?
+
+### Question 137
+**Topic:** Performance: arrays vs. linked lists
+
+Fill in the Big-O running times.
+
+| operation | array (with resizing) | singly linked list with `head` and `tail` |
+|---|---|---|
+| access the element at index `i` | | |
+| search, unsorted data | | |
+| search, sorted data | | |
+| add at the end | | |
+| add at the front | | |
+| remove from the end | | |
+
+### Question 138
+**Topic:** Performance: binary search on a linked list
+
+The values in a singly linked list are sorted. Explain why binary search does not give O(log N) performance on this list.
+What is the best running time you can achieve for a search?
+
+---
+
+## Section L: Singly Linked Lists
+
+For the code-tracing questions, draw the list(s) after the code runs. Show `head`, `tail`, and any other references that still point to nodes. Omit nodes that can no longer be reached.
+
+### Question 139
+**Topic:** Linked lists: tracing reference changes
+
+```
+head                  tail
+ |                     |
+ v                     v
+[A] -> [B] -> [C] -> [D] -> null
+```
+
+```java
+Node n = new Node('X');
+n.next = head.next;
+head.next = n;
+head = head.next.next;
+```
+
+### Question 140
+**Topic:** Linked lists: tracing reference changes
+
+```
+head                         tail
+ |                            |
+ v                            v
+[1] -> [2] -> [3] -> [4] -> [5] -> null
+```
+
+```java
+Node cur = head;
+while (cur.next != tail)
+    cur = cur.next;
+cur.next = null;
+tail = cur;
+```
+
+(a) Draw the list after the code runs. What does the code do? What is its running time?
+(b) What happens if the list has exactly one node?
+
+### Question 141
+**Topic:** Linked lists: reading code
+
+Each node stores an `int`. What is printed for the list `5 -> 3 -> 8 -> 6 -> 7 -> 2 -> null`? What does the code count?
+
+```java
+Node cur = head;
+int count = 0;
+while (cur != null && cur.next != null) {
+    if (cur.data > cur.next.data) count++;
+    cur = cur.next;
+}
+System.out.println(count);
+```
+
+### Question 142
+**Topic:** Linked lists: iterating the wrong way
+
+This method is part of the linked list class.
+
+```java
+void printList() {
+    while (head != null) {
+        System.out.print(head.data + ", ");
+        head = head.next;
+    }
+}
+```
+
+Does it print the whole list? What is wrong with it? Fix it.
+
+### Question 143
+**Topic:** Linked lists: adding at the front
+
+Complete the method so that it works for empty and non-empty lists. The class has `head`, `tail` and `size` fields.
+
+```java
+public void addFirst(E data) {
+    Node<E> n = new Node<>(data);
+    ________________________________ ;
+    ________________________________ ;
+    ________________________________ ;
+    size++;
+}
+```
+
+What goes wrong if the two statements `n.next = head;` and `head = n;` are written in the opposite order?
+
+### Question 144
+**Topic:** Linked lists: removing from the front
+
+```java
+public E removeFirst() {
+    if (head == null) return null;
+    E data = head.data;
+    head = head.next;
+    size--;
+    return data;
+}
+```
+
+(a) This method has a bug when the list has exactly one node. What is it? Add the missing line.
+(b) Describe a sequence of calls after which the bug produces a visibly wrong result.
+
+### Question 145
+**Topic:** Linked lists: implementing get
+
+Write `public E get(int pos)` for a singly linked list with `head` and `size` fields. Throw `NoSuchElementException` if `pos` is invalid.
+What is its running time?
+
+### Question 146
+**Topic:** Linked lists: implementing find
+
+```java
+public int find(E it) {
+    Node<E> current = head;
+    int counter = 0;
+    while (current != null && !current.data.equals(it)) {
+        current = current.next;
+        counter++;
+    }
+    if (current == null) return -1;
+    return counter;
+}
+```
+
+(a) What does `find("m")` return for the list `"k" -> "m" -> "p" -> "m"`? What does `find("z")` return?
+(b) What happens if `it` is `null`? What happens if some node stores `null` as its data? How can the method be fixed?
+
+### Question 147
+**Topic:** Linked lists: stopping at the right node
+
+Write a code fragment that sets `cur` to the **second-to-last** node of a singly linked list. If the list has fewer than two nodes,
+`cur` must be `null` and the code must not crash. Why would this be useful?
+
+### Question 148
+**Topic:** Linked lists: adding numbers
+
+Positive integers are stored in linked lists with the ones digit in the first node. For example, 1,673 is `3 -> 7 -> 6 -> 1`.
+
+(a) What list represents the sum of `3 -> 7 -> 6 -> 1` and `9 -> 4 -> 5`?
+(b) What list represents the sum of `9 -> 9` and `1`?
+(c) Describe the algorithm. What must happen after one of the lists runs out of nodes, and at the very end?
+
+### Question 149
+**Topic:** Linked lists: reversing a list
+
+```java
+Node prev = null, cur = head;
+while (cur != null) {
+    Node nxt = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = nxt;
+}
+tail = head;
+head = prev;
+```
+
+The code runs on `[P] -> [Q] -> [R] -> [S] -> null`.
+
+(a) Draw the nodes and the references `head`, `prev` and `cur` after two iterations of the loop.
+(b) Draw the final list.
+(c) What is the running time? How much extra memory does it use?
+
+### Question 150
+**Topic:** Linked lists: slow and fast references
+
+```java
+Node slow = head, fast = head;
+while (fast.next != null && fast.next.next != null) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+System.out.println(slow.data);
+```
+
+What is printed for `10 -> 20 -> 30 -> 40 -> 50`? For `10 -> 20 -> 30 -> 40 -> 50 -> 60`? What does the code find?
+
+### Question 151
+**Topic:** Linked lists: detecting a loop
+
+In a list with a *loop*, the last node points back to some node in the list instead of to `null`.
+Describe an algorithm that decides whether a list (given only `head`) has a loop, using O(1) extra memory. Why does it always stop?
+
+---
+
+## Section M: Array-Based Lists and Amortized Analysis
+
+### Question 152
+**Topic:** Dynamic arrays: doubling
+
+A dynamic array starts with capacity 2 and doubles its capacity whenever an `add` finds it full. Starting empty, 20 elements are appended.
+
+(a) What is the final capacity? Which insertions trigger a resize?
+(b) How many element copies are made in total during the resizes?
+(c) How many times is the element at index 0 copied? The element at index 10?
+
+### Question 153
+**Topic:** Dynamic arrays: amortized analysis
+
+30 elements are appended to an initially empty dynamic array with initial capacity 3.
+
+(a) The capacity grows by **adding 3** each time the array is full. How many resizes happen, and how many element copies in total?
+(b) The capacity **doubles** each time the array is full. How many resizes, and how many copies?
+(c) Explain why appending takes amortized O(1) time with multiplicative growth, but not with additive growth.
+
+### Question 154
+**Topic:** Array lists: removing at a position
+
+An array-based list stores `String`s in `words` and tracks the count in `size`. Mark all the loop headers that correctly complete `remove`.
+
+```java
+public String remove(int pos) {
+    if (pos < 0 || pos >= size) throw new NoSuchElementException();
+    String removed = words[pos];
+    for ( ____________________________ )
+        words[i] = words[i + 1];
+    words[size - 1] = null;
+    size--;
+    return removed;
+}
+```
+
+- [ ] `int i = pos; i < size - 1; i++`
+- [ ] `int i = pos; i < size; i++`
+- [ ] `int i = size - 1; i > pos; i--`
+- [ ] `int i = pos + 1; i < size; i++`
+
+### Question 155
+**Topic:** Array lists: ArrayList operations
+
+```java
+ArrayList<String> L = new ArrayList<>();
+L.add("a"); L.add("b"); L.add("c");
+L.add(1, "d");
+L.remove(2);
+L.add(0, "e");
+L.set(3, "f");
+System.out.println(L + " " + L.size() + " " + L.indexOf("d") + " " + L.contains("b"));
+```
+
+What is printed? How many element shifts are made in total by the calls to `add(index, ...)` and `remove(index)`?
+
+### Question 156
+**Topic:** Array lists: capacity and size
+
+An `ArrayList` has capacity 8 and holds 5 elements.
+
+(a) After 3 elements are removed, what are its capacity and its size?
+(b) What does `trimToSize()` change?
+(c) Why is `clear()` O(N) for an `ArrayList`, even though it could simply set `size` to 0?
+
+### Question 157
+**Topic:** Array lists: performance of iteration
+
+```java
+for (int i = 0; i < list.size(); i++)
+    System.out.println(list.get(i));
+```
+
+(a) What is the running time of this loop if `list` is an `ArrayList`? A `LinkedList`?
+(b) What is the running time of the same loop written with an iterator, for each class?
+(c) The alternative `equals` from the slides compares `this.get(i)` with `other.get(i)` for every `i`. What is its running time for two `LinkedList`s?
+
+### Question 158
+**Topic:** Lists: equality
+
+What does each line print? `List.of` creates an unmodifiable list, and `Arrays.asList` creates a list from its arguments.
+
+```java
+ArrayList<Integer> a = new ArrayList<>(List.of(1, 2, 3));
+LinkedList<Integer> b = new LinkedList<>(List.of(1, 2, 3));
+ArrayList<Integer> c = new ArrayList<>(List.of(3, 2, 1));
+List<String> d = Arrays.asList("x", null);
+List<String> e = Arrays.asList("x", null);
+System.out.println(a.equals(b));
+System.out.println(a.equals(c));
+System.out.println(a == new ArrayList<>(a));
+System.out.println(d.equals(e));
+```
+
+---
+
+## Section N: Doubly and Circular Linked Lists, Iterators, Generics
+
+### Question 159
+**Topic:** Doubly linked lists: tracing
+
+`<=>` indicates references in both directions. Draw the list after the code runs, with the final positions of `head` and `tail`.
+
+```
+ head                          tail
+  |                             |
+  v                             v
+null<-[A]<=>[B]<=>[C]<=>[D]->null
+```
+
+```java
+Node t = tail.prev;
+t.prev.next = tail;
+tail.prev = t.prev;
+t = null;
+```
+
+### Question 160
+**Topic:** Doubly linked lists: inserting a node
+
+`n` is a new node that must be inserted right after node `p`, which is **not** the last node. Mark all the orderings of statements that work correctly.
+
+- [ ] `n.prev = p;  n.next = p.next;  p.next.prev = n;  p.next = n;`
+- [ ] `p.next = n;  n.prev = p;  n.next = p.next;  p.next.prev = n;`
+- [ ] `n.next = p.next;  n.prev = p;  p.next = n;  n.next.prev = n;`
+- [ ] `p.next.prev = n;  p.next = n;  n.prev = p;  n.next = p.next;`
+
+### Question 161
+**Topic:** Doubly linked lists: removing the last node
+
+Complete the method for a doubly linked list with `head` and `tail`. It must run in O(1) time and handle a one-element list.
+
+```java
+public E removeLast() {
+    if (tail == null) return null;
+    E d = tail.data;
+    if (head == tail) {
+        ________________________________ ;
+    } else {
+        ________________________________ ;
+        ________________________________ ;
+    }
+    size--;
+    return d;
+}
+```
+
+Why can a singly linked list not remove its last node in O(1) time, even with a `tail` reference?
+
+### Question 162
+**Topic:** Circular linked lists
+
+A circular **singly** linked list keeps only a `tail` reference (the first node is `tail.next`).
+
+(a) Write the statements for `addFirst(n)` and `addLast(n)` for a non-empty list. Both must be O(1).
+(b) The list is `A -> B -> C -> (back to A)` with `tail` at `C`. Draw it after `addLast(D)` and then `addFirst(Z)`.
+
+### Question 163
+**Topic:** Circular doubly linked lists: tracing
+
+The list is circular: `E.next` is `A` and `A.prev` is `E`.
+
+```
+   head
+    |
+    v
+==>[A]<=>[B]<=>[C]<=>[D]<=>[E]<==
+||                              ||
+==================================
+```
+
+```java
+Node cur = head.next.next;
+cur.prev.next = cur.next;
+cur.next.prev = cur.prev;
+head = cur.next;
+cur.next = null;
+cur.prev = null;
+```
+
+Draw the resulting list and show the final position of `head`. Which values are printed by following `next` four times, starting at `head`?
+
+### Question 164
+**Topic:** Linked lists: is it circular?
+
+(a) A list has `head` and `tail` references. How can you decide in O(1) time whether it is circular?
+(b) A list has only a `head` reference, and it is either an ordinary list or circular (the last node points to the first). Describe an O(N) algorithm.
+(c) Why does the algorithm from (b) not work for a list in which the last node points to a node in the middle?
+
+### Question 165
+**Topic:** Iterators: independent iterators
+
+What is printed? No operation changes the list.
+
+```java
+List<String> list = List.of("hello", "big", "pink", "cat");
+Iterator<String> a = list.iterator();
+Iterator<String> b = list.iterator();
+System.out.print(a.next());
+a.next();
+System.out.print(b.next());
+System.out.print(a.next());
+System.out.print(b.next() + a.next());
+System.out.print(a.hasNext());
+```
+
+What would one more call to `a.next()` do?
+
+### Question 166
+**Topic:** Iterators: implementing an iterator
+
+Complete the iterator for a singly linked list class `MyList<E> implements Iterable<E>`, which has a `head` field.
+
+```java
+private class MyIterator implements Iterator<E> {
+    private Node<E> current = ____________ ;
+    public boolean hasNext() {
+        return ______________________ ;
+    }
+    public E next() {
+        if (!hasNext()) throw new NoSuchElementException();
+        ______________________________ ;
+        ______________________________ ;
+        return ____________ ;
+    }
+}
+public Iterator<E> iterator() {
+    return ______________________ ;
+}
+```
+
+Why must `iterator()` return a **new** iterator object every time it is called?
+
+### Question 167
+**Topic:** Generics and abstract data types
+
+Mark all the statements that are true.
+
+- [ ] `Node<int> n = new Node<>();` compiles.
+- [ ] `Node<Integer> n = new Node<>();` compiles.
+- [ ] A generic `Node<E>` class lets the same code store values of any reference type.
+- [ ] An abstract data type specifies the operations and their behavior, not how the data is stored.
+- [ ] `ArrayList<E>` and `LinkedList<E>` implement the same `List<E>` interface, so they have the same performance.
+- [ ] A Java interface can be used to describe an abstract data type.
+
+---
+
+## Section O: Stacks and Queues: Implementations
+
+### Question 168
+**Topic:** Stacks: tracing an array-based stack
+
+The stack is stored in an array of capacity 4, with the bottom at index 0. Show the array and `size` after each operation. What does each `pop` and `peek` return?
+
+```
+push(4)
+push(9)
+push(1)
+pop()
+push(6)
+peek()
+TMP = pop()
+push(2 * TMP)
+push(3)
+```
+
+What happens if `push(5)` is called next?
+
+### Question 169
+**Topic:** Queues: tracing queue operations
+
+Show the queue (front to back) after the operations below. What do `dequeue` and `front` return?
+
+```
+enqueue 3
+enqueue 8
+enqueue 1
+dequeue
+enqueue 4
+front
+TMP = dequeue
+enqueue 2 * TMP
+TMP = front
+enqueue 10 * TMP
+```
+
+### Question 170
+**Topic:** Queues: circular array
+
+A circular array-based queue has capacity `C = 6`, `front = 4`, `size = 3`, and contains `X`, `Y`, `Z` (front to back).
+`enqueue` stores an item at index `(front + size) mod C`. `dequeue` clears the front slot and advances `front` by one, modulo `C`.
+
+(a) Draw the array.
+(b) Draw the array after `enqueue(W)`, `dequeue()`, `dequeue()`, `enqueue(V)`, `enqueue(U)`. Give the final values of `front`, `size` and `back` (the index where the next item will be stored).
+
+### Question 171
+**Topic:** Queues: growing a circular array
+
+A circular queue has capacity 4 and is full: `front = 2`, and the array is `[C, D, A, B]` (so the queue, front to back, is `A, B, C, D`).
+`enqueue(E)` must grow the array to capacity 8.
+
+(a) The old elements are copied to the same indexes in the new array. Why does this not work?
+(b) Each element at index `i` of the old array is copied to index `(i - front) mod 4` of the new array. Draw the new array after `E` is added. What are `front`, `size` and `back`?
+
+### Question 172
+**Topic:** Queues: modulo arithmetic
+
+(a) Compute by hand: `19 mod 6`, `-4 mod 6`, `-13 mod 6`, `18 mod 6`.
+(b) What does `-4 % 6` evaluate to in Java? Write a Java expression that computes the true modulus of `x` and `cap` for negative `x`.
+(c) A circular queue has `capacity = 12`, `front = 9`, and `size = 7`. At which index is the next element added? At which index is the last element in the queue?
+
+### Question 173
+**Topic:** Stacks and queues: choosing the ends of a linked list
+
+The list is singly linked.
+
+(a) With only a `head` reference, what are the running times of `push` and `pop` if the top of the stack is at the **front** of the list? At the **end**?
+(b) A queue uses a list with `head` and `tail`. Where should the front and the back of the queue be? What goes wrong with the opposite choice?
+
+### Question 174
+**Topic:** Stacks and queues: performance
+
+Fill in the Big-O running times, assuming good implementations (a circular array for the array-based queue).
+
+| operation | array stack | linked stack | array queue | linked queue |
+|---|---|---|---|---|
+| add (`push` / `enqueue`) | | | | |
+| remove (`pop` / `dequeue`) | | | | |
+| `peek` / `front` | | | | |
+
+Which operations have a worst case that differs from their typical case, and why?
+
+### Question 175
+**Topic:** Queues: implementing a queue with two stacks
+
+A queue is implemented with two stacks, `in` and `out`. `enqueue(x)` pushes `x` onto `in`. `dequeue()` pops from `out`, but if `out` is empty,
+it first pops every element of `in` and pushes it onto `out`.
+
+(a) What do the `dequeue` calls return in the sequence below? What do `in` and `out` contain at the end?
+
+```
+enqueue(1); enqueue(2); enqueue(3); dequeue(); enqueue(4); dequeue(); dequeue();
+```
+
+(b) What is the worst-case running time of one `dequeue`? Why is the amortized time O(1)?
+
+### Question 176
+**Topic:** Stacks and queues: reversing a queue
+
+Using one stack and only the queue operations, describe how to reverse the order of the elements in a queue. Show the steps for the queue `1, 2, 3, 4` (front to back).
+What is the running time?
+
+### Question 177
+**Topic:** Stacks and queues: Java's Deque
+
+`ArrayDeque` implements the `Deque` interface. `push` and `pop` work at the front, as on a stack.
+
+```java
+Deque<Integer> d = new ArrayDeque<>();
+d.push(1);
+d.push(2);
+d.addLast(3);
+d.offerFirst(4);
+System.out.print(d.pop() + " " + d.pollLast() + " " + d.peekFirst() + " " + d.size());
+```
+
+(a) What is printed?
+(b) Which `Deque` methods would you use to treat it as a queue (add at the back, remove from the front)?
+
+### Question 178
+**Topic:** Stacks and queues: Java library methods
+
+(a) What is the difference between `Queue.poll()` and `Queue.remove()` when the queue is empty?
+(b) What is the difference between `Queue.offer()` and `Queue.add()`?
+(c) Why does the Java documentation recommend `Deque` implementations instead of the `Stack` class?
+
+### Question 179
+**Topic:** Stacks and queues: concepts
+
+Mark all the statements that are true.
+
+- [ ] A stack is a last-in, first-out (LIFO) structure.
+- [ ] In an array-based stack with the bottom at index 0, the top element is at index `size - 1`.
+- [ ] In an array-based stack, putting the top at index 0 makes `push` and `pop` O(1).
+- [ ] A queue is a first-in, first-out (FIFO) structure.
+- [ ] In a circular array-based queue, `size` equals `(back - front) mod capacity` whenever `size < capacity`.
+- [ ] A queue built from a singly linked list with only a `head` reference can have O(1) `enqueue` and `dequeue`.
+
+---
 ---
 
 # Answer Key
@@ -2298,3 +3134,234 @@ start of `dfs(v)`, before the loop (or check at the start whether `v` is already
 
 **122.** The 1st and the 4th sequences. In the 2nd, B is dequeued before C, so D (B's neighbor) must be visited before E.
 In the 3rd, D (distance 2) comes before C (distance 1). In the 5th, G (distance 4) comes before F (distance 3).
+
+## Section J
+
+**123.** (a) 100, 80, 24 and 48 bytes. (b) `a[7]` is at 2000 + 7 × 4 = **2028**. The last element, `a[24]`, is at **2096**.
+(c) 6000 + 3 × 8 = **6024**. No: the array stores only references, so creating the `Point` object does not change where the slot `pts[3]` is.
+
+**124.** Stack: (a) `count`, (b) `p`, (e) `nums`. Heap: (c) the `Point` object, (d) its `x` field, (f) `nums[2]`, (g) `pts[0]`, and (h) the second `Point` object.
+(Array elements are part of the array object, so they are on the heap.)
+
+**125.** `3 12 12`. There are 2 objects. After the last assignment, `a` refers to the second circle (radius 3), and `b` and `c` refer to the first circle (radius 12).
+
+**126.**
+```
+false
+false
+true
+true
+8
+```
+`p1` and `p3` refer to the same object, which is now (3, 8), so `p1.equals(p2)` is false. 3 `Point` objects are created (including the one in the 4th `println`).
+
+**127.** (a) `4 40 2`. (b) `main`: `args`, `n`, `data`. `change`: `k`, `arr`. (c) Nothing refers to it any more, so the garbage collector eventually reclaims it.
+(`arr` received a copy of the reference in `data`, so `arr[0] = k` changes the original array, but reassigning `arr` does not affect `data`.)
+
+**128.**
+```
+1 2
+2 1
+```
+`swap` exchanges only its own copies of the references, which disappear when it returns. `swapX` follows the references and changes the objects themselves.
+
+**129.** (a) `main`, `a`, `b(1)`, `b(2)`, `b(3)` (bottom to top). (b) 5 (also later: `main`, `a`, `c`, `b(2)`, `b(3)`).
+(c) 8: `main`, `a`, `b(1)`, `b(2)`, `b(3)`, `c`, `b(2)`, `b(3)`.
+
+**130.** 6: `s`, `ignoreY`, `count`, `vowels`, `i` and `ch`. The references are `s` and `vowels`. The `String` object `"aeiou"` is on the heap.
+
+**131.** (a) 4. (b) `cs[0]` → radius 4, `cs[1]` → null, `cs[2]` → radius 3, `cs[3]` → radius 4, `cs[4]` → radius 2, `cs[5]` → null.
+(c) 3 objects (radius 2, 3 and 4). The circle with radius 1 is garbage. (d) 6000 + 4 × 8 = **6032**.
+
+**132.** True: the 1st, 2nd, 4th and 6th statements.
+
+## Section K
+
+**133.** (a) Take 1: about 1,000. Take 2: about 500. Take 3: about 10. (b) About 1,000,000, about 500,000, and about 20.
+(c) Take 1 and Take 2 are O(N). Take 3 is O(log N).
+
+**134.** (a) O(n) (b) O(n²) (c) O(log n) (d) O(n²) (about n²/2 steps) (e) O(1) (f) O(n log n) (g) O(n).
+
+**135.** (a) Find the smallest, find the largest, find the median, and remove the largest (`size--`).
+Removing the smallest requires shifting, inserting requires shifting, and searching is O(log n) with binary search.
+(b) Find the smallest (`head`), find the largest (`tail`), and remove the smallest. Removing the largest needs the node before the tail (O(n)), and the median needs a traversal.
+
+**136.** (a) About 8 seconds. (b) About 32 seconds. (c) About 2.2 seconds (log₂ grows from about 20 to about 22). (d) 2 seconds.
+
+**137.**
+
+| operation | array | singly linked list |
+|---|---|---|
+| access index `i` | O(1) | O(N) |
+| search, unsorted | O(N) | O(N) |
+| search, sorted | O(log N) | O(N) |
+| add at the end | O(1) amortized (O(N) when it resizes) | O(1) |
+| add at the front | O(N) | O(1) |
+| remove from the end | O(1) | O(N) |
+
+**138.** Getting to the middle node requires walking through the list, which is O(N), not O(1). Even when each step walks only from the
+current position, the walks add up to about N/2 + N/4 + ... ≈ N node visits. So the best is O(N), the same as a linear search.
+
+## Section L
+
+**139.** The list is `n -> [X] -> [B] -> [C] -> [D] -> null`, with `head` at B and `tail` at D. A is no longer reachable.
+
+**140.** (a) `[1] -> [2] -> [3] -> [4] -> null`, with `tail` at 4. It removes the last node. It is O(N), because it walks to the node before the tail.
+(b) `head == tail` and `cur.next` is `null`, which is not equal to `tail`, so `cur` becomes `null`. The next loop test, `cur.next`, throws a `NullPointerException`.
+
+**141.** **3** (the pairs 5 > 3, 8 > 6, 7 > 2). It counts the adjacent pairs in which a value is larger than the next one.
+
+**142.** Yes, it prints everything. But it moves `head` itself, so afterwards `head` is `null` and the whole list is lost.
+Fix: use a local reference: `Node current = head; while (current != null) { System.out.print(current.data + ", "); current = current.next; }`.
+
+**143.** `n.next = head;` `head = n;` `if (tail == null) tail = n;`.
+In the opposite order, `head = n` runs first, so `n.next = head` makes `n` point to itself and the rest of the list is lost.
+
+**144.** (a) When the only node is removed, `head` becomes `null`, but `tail` still refers to the removed node. Add `if (head == null) tail = null;` after `head = head.next;`.
+(b) For example: `addLast(1)`, `removeFirst()`, `addLast(2)`. `addLast` sees that `tail` is not null, so it attaches 2 to the removed node and never sets `head`.
+The list looks empty (`head == null`) even though `size` is 1.
+
+**145.**
+```java
+public E get(int pos) {
+    if (pos < 0 || pos >= size) throw new NoSuchElementException();
+    Node<E> current = head;
+    for (int i = 0; i < pos; i++)
+        current = current.next;
+    return current.data;
+}
+```
+It is O(N) (O(pos), to be precise).
+
+**146.** (a) 1 and -1. (b) If `it` is `null`, `equals(null)` is false for every node, so the method returns -1 without crashing.
+If a node stores `null`, `current.data.equals(it)` throws a `NullPointerException` when the loop reaches it.
+Fix: compare with `Objects.equals(current.data, it)`, which also lets the method find `null` values.
+
+**147.**
+```java
+Node cur = null;
+if (head != null && head.next != null) {
+    cur = head;
+    while (cur.next.next != null)
+        cur = cur.next;
+}
+```
+It is needed to remove the last node of a singly linked list: the node before the last one must have its `next` set to `null` (and become the new `tail`).
+
+**148.** (a) 1673 + 549 = 2222: `2 -> 2 -> 2 -> 2`. (b) 99 + 1 = 100: `0 -> 0 -> 1`.
+(c) Walk both lists at the same time and add the two digits and the carry. Store `sum % 10` in a new node and carry `sum / 10` to the next step.
+When one list runs out, treat its digits as 0 (or continue with the other list and the carry). At the end, if the carry is 1, add one more node.
+
+**149.** (a) `prev -> [Q] -> [P] -> null`, and `cur -> [R] -> [S] -> null`. `head` still refers to P (which now points to `null`), and `tail` still refers to S.
+(b) `[S] -> [R] -> [Q] -> [P] -> null`, with `head` at S and `tail` at P. (c) O(N) time and O(1) extra memory (three references).
+
+**150.** 30 and 30. It finds the middle node (for an even number of nodes, the first of the two middle nodes).
+
+**151.** Floyd's algorithm: move `slow` one node at a time and `fast` two nodes at a time. If `fast` (or `fast.next`) reaches `null`, there is no loop.
+If `slow == fast` at some point, there is a loop. Once both references are inside the loop, the distance between them shrinks by one at every step, so they must meet.
+
+## Section M
+
+**152.** (a) 32. The 3rd, 5th, 9th and 17th insertions trigger resizes (2 → 4 → 8 → 16 → 32). (b) 2 + 4 + 8 + 16 = **30** copies.
+(c) Index 0: 4 times. Index 10: once (when the capacity grows from 16 to 32).
+
+**153.** (a) 9 resizes (at the 4th, 7th, ..., 28th insertions), with 3 + 6 + ... + 27 = **135** copies.
+(b) 4 resizes (3 → 6 → 12 → 24 → 48), with 3 + 6 + 12 + 24 = **45** copies.
+(c) With doubling, the copies form a geometric series that adds up to less than 2n for n appends, so the cost per append is O(1) on average.
+With a constant increment k, there are about n/k resizes, and they copy about n²/(2k) elements in total, which is O(n) per append.
+
+**154.** Only the 1st header. The 2nd reads `words[size]`, which is outside the array when it is full. The 3rd copies in the wrong direction and overwrites values.
+The 4th never overwrites `words[pos]`, so the removed value stays in the list.
+
+**155.** `[e, a, d, f] 4 2 false`. Shifts: `add(1, "d")` shifts 2, `remove(2)` shifts 1, and `add(0, "e")` shifts 3: **6** in total.
+
+**156.** (a) The capacity is still 8 and the size is 2. (b) It shrinks the capacity to the size (2). (c) `clear()` sets every used slot to `null`,
+so that the removed objects are no longer referenced and the garbage collector can reclaim them.
+
+**157.** (a) `ArrayList`: O(N). `LinkedList`: O(N²), because each `get(i)` walks from the front of the list. (b) O(N) for both. (c) O(N²).
+
+**158.**
+```
+true
+false
+false
+true
+```
+List equality compares the elements in order, for any `List` implementations, and treats `null` elements as equal to `null`. `==` compares references.
+
+## Section N
+
+**159.** `null<-[A]<=>[B]<=>[D]->null`, with `head` at A and `tail` at D. C is no longer reachable.
+
+**160.** The 1st and the 3rd orderings. In the 2nd, `p.next = n` runs first, so `n.next = p.next` makes `n` point to itself.
+In the 4th, the last statement sets `n.next = p.next`, which is `n` itself by then.
+
+**161.** `head = null; tail = null;` and `tail = tail.prev; tail.next = null;`.
+In a singly linked list, the new tail is the node *before* the last one, and the only way to find it is to walk from `head` (O(N)).
+
+**162.** (a) `addFirst`: `n.next = tail.next; tail.next = n;`. `addLast`: the same two statements, followed by `tail = n;`.
+(b) After `addLast(D)`: `A -> B -> C -> D -> (A)`, with `tail` at D. After `addFirst(Z)`: `Z -> A -> B -> C -> D -> (Z)`, with `tail` at D.
+
+**163.** C is removed and `head` moves to D: `==>[D]<=>[E]<=>[A]<=>[B]<==`, circular (B.next is D and D.prev is B).
+Starting at `head` and visiting four nodes gives D, E, A, B (the next step returns to D).
+
+**164.** (a) Check whether `tail.next == head` (for a non-empty list). (b) Walk from `head`. If you reach `null`, the list is not circular. If you come back to `head`, it is.
+(c) The walk never reaches `null` and never comes back to `head`, so it never ends. Floyd's algorithm (Question 151) is needed.
+
+**165.** `hellohellopinkbigcatfalse`. Another call to `a.next()` throws a `NoSuchElementException`.
+
+**166.** `head`; `current != null`; `E d = current.data;`; `current = current.next;`; `d`; `new MyIterator()`.
+Each iterator keeps its own position. A new one is needed so that every traversal starts at the beginning, and so that several traversals can happen independently (as in Question 165).
+
+**167.** True: the 2nd, 3rd, 4th and 6th statements. (Generic types must be reference types, so `Node<int>` does not compile.
+The two list classes have the same operations but very different performance, for example for `get(i)`.)
+
+## Section O
+
+**168.** `[4]` size 1; `[4, 9]` size 2; `[4, 9, 1]` size 3; `pop` returns **1**, size 2; `[4, 9, 6]` size 3; `peek` returns **6**;
+`pop` returns **6**, size 2; `[4, 9, 12]` size 3; `[4, 9, 12, 3]` size 4 (full). `push(5)` finds the array full, so it creates a larger array
+(capacity 8), copies the 4 elements, and stores 5 at index 4.
+
+**169.** `[3]`, `[3, 8]`, `[3, 8, 1]`; `dequeue` returns **3**; `[8, 1, 4]`; `front` returns **8**; `TMP = 8`, `[1, 4]`; `[1, 4, 16]`;
+`TMP = 1`; final queue (front to back): **`[1, 4, 16, 10]`**.
+
+**170.** (a) Index 0: Z, 1: empty, 2: empty, 3: empty, 4: X, 5: Y.
+(b) W goes to index (4 + 3) mod 6 = 1. Dequeuing X and Y moves `front` to 5 and then to 0. V goes to index 2 and U to index 3.
+The final array is `[Z, W, V, U, _, _]`, with `front = 0`, `size = 4` and `back = 4`.
+
+**171.** (a) The new array would be `[C, D, A, B, _, _, _, _]` with `front = 2`. The queue reads A, B and then empty slots: C and D are now *before* the front,
+and the next `enqueue` (index 6) would put E in the wrong place.
+(b) `[A, B, C, D, E, _, _, _]`, with `front = 0`, `size = 5` and `back = 5`.
+
+**172.** (a) 1, 2, 5, 0. (b) `-4`. Use `((x % cap) + cap) % cap` (or `Math.floorMod(x, cap)`).
+(c) The next element goes to (9 + 7) mod 12 = **4**. The last element in the queue is at (9 + 7 − 1) mod 12 = **3**.
+
+**173.** (a) At the front, `push` and `pop` are both O(1). At the end, both are O(N), because they must walk the list (to the last node, or to the node before it).
+(b) The front of the queue at `head` (dequeue = remove the first node) and the back at `tail` (enqueue = add after the tail): both are O(1).
+With the opposite choice, `dequeue` must remove the last node, which needs the node before it, so it is O(N).
+
+**174.**
+
+| operation | array stack | linked stack | array queue | linked queue |
+|---|---|---|---|---|
+| add | O(1) amortized | O(1) | O(1) amortized | O(1) |
+| remove | O(1) | O(1) | O(1) | O(1) |
+| peek / front | O(1) | O(1) | O(1) | O(1) |
+
+Adding to an array-based stack or queue is O(N) in the worst case, when the array is full and has to grow. With multiplicative growth, this happens rarely enough that the amortized cost is O(1).
+
+**175.** (a) The calls return 1, 2 and 3. At the end, `in` holds `[4]` and `out` is empty.
+(b) O(N), when all the elements must be moved from `in` to `out`. But each element is moved at most once, so n operations take O(n) time in total, which is O(1) per operation (amortized).
+
+**176.** Dequeue every element and push it onto the stack (the stack holds 1, 2, 3, 4 with 4 on top). Then pop every element and enqueue it.
+The queue becomes `4, 3, 2, 1`. The running time is O(N).
+
+**177.** (a) `4 3 2 2` (the deque goes from `[1]` to `[2, 1]`, `[2, 1, 3]` and `[4, 2, 1, 3]`; `pop` removes 4 and `pollLast` removes 3, leaving `[2, 1]`).
+(b) `addLast` / `offerLast` (or `offer`) to add, and `pollFirst` / `removeFirst` (or `poll`) to remove, with `peekFirst` (or `peek`) for the front.
+
+**178.** (a) `poll()` returns `null`, and `remove()` throws a `NoSuchElementException`. (b) For a queue with a capacity limit that is full, `offer()` returns `false`
+and `add()` throws an `IllegalStateException`. (c) `Stack` extends `Vector`: its methods are synchronized (slower), and it allows access by index,
+which breaks the stack abstraction. `ArrayDeque` provides the stack operations without these problems.
+
+**179.** True: the 1st, 2nd, 4th and 5th statements. (With the top at index 0, every `push` and `pop` shifts all the elements.
+With only `head`, either `enqueue` or `dequeue` has to walk the whole list.)
