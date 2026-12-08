@@ -5,6 +5,13 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 
     <link href="css/slides.css" rel="stylesheet" type="text/css" />
+    <style>
+      /* picture next to text: .with-pic[ .text[ ... ] .pic[ <img ...> ] ] */
+      .with-pic { display: flex; align-items: flex-start; gap: 24px; }
+      .with-pic > .text { flex: 1 1 auto; min-width: 0; }
+      .with-pic > .pic { flex: 0 0 auto; padding-top: 6px; }
+      .with-pic img, .center img { max-width: 100%; height: auto; }
+    </style>
   </head>
   <body>
     <textarea id="source">
@@ -52,19 +59,26 @@ class: slide
 
 template: slide
 
-## When A Queue is Not Enough
+## When a Queue Is Not Enough
 
-
---
-
-- __course registration__ (the seniors get to register sooner than the other students,
-in many schools athletes get priority registration, students from within other
-schools get to register later, etc. )
+.with-pic[
+.text[
+In a regular queue, the element that arrived __first__ leaves first.
+Sometimes the order of arrival is not what matters most:
+]
+.pic[<img src="img/13/er-triage.svg" width="300px" alt="emergency room triage">]
+]
 
 --
 
 - __emergency room triage__ (a person with a heart attack should be taken care of
 before someone with a rash)
+
+--
+
+- __course registration__ (the seniors get to register sooner than the other students,
+in many schools athletes get priority registration, students from other schools
+within the university get to register later, etc.)
 
 --
 
@@ -77,10 +91,6 @@ and their status with a given airline)
 have some priority assigned to them and the ones with highest priority get the time on a processor first;
 the assignment of priorities for computer processes is a complicated and challenging
 problem - you'll see more about it in your operating systems course)
-
---
-
-- ...
 
 ---
 
@@ -105,7 +115,7 @@ but _where the elements go_ changes.
 
 --
 
-<br/><br/>
+<br/>
 
 - Priorities are usually represented by numbers
 
@@ -114,89 +124,114 @@ but _where the elements go_ changes.
   - _highest priority_ could be indicated by largest number or by smallest number
 (this often depends on the application and conventions used)
 
+--
+
+- Elements with the __same__ priority may come out in __any__ order: a priority queue does not promise
+  "first come, first served" for ties (more on this later).
 
 ---
 
-name: pq-ideas
-template: slide
+## A First Priority Queue in Java
 
-## How Can PQ Be Implemented
+Java provides the class `PriorityQueue<E>` (in `java.util`):
 
-Throughout the semester, we discussed several different structures that can be
-used for implementation of a priority queue. Below we review different options.
+```java
+PriorityQueue<Integer> pq = new PriorityQueue<>();
 
---
+pq.add(30);  
+pq.add(75);  
+pq.add(11);  
+pq.add(50);  
+pq.add(21);   
 
-- __unsorted array__
---
+System.out.println(pq.peek());      // 11   front: get next element, do not remove it
+System.out.println(pq.size());      // 5
 
-  - `enqueue()` - operation can be implemented by adding to the end (assuming we leave
-  empty locations at the end of the array), so it is amortized time O(1)
---
-
-  - `dequeue` - operation needs to find an item with the highest priority, so it
-  requires a linear search, O(N)
-
---
-
-- __sorted array__
---
-
-  - `enqueue()` - operation can use binary search to find the
-  correct location for a new element, O(log N) time, but then other elements
-  in the array need to be shifted to accommodate the new element - this makes it O(N)
---
-
-  - `dequeue` - operation needs to remove the item with highest
-  priority which is at the front of the list which requires only constant time O(1), unless
-  we need to shift remaining elements, in which case it is O(N)
+System.out.println(pq.poll());      // 11   dequeue: remove and return the next element
+System.out.println(pq.poll());      // 21
+System.out.println(pq.poll());      // 30
+```
 
 --
 
-- __unsorted linked list__
+- Java's names: `add` (or `offer`) is __enqueue__, `poll` is __dequeue__, `peek` is __front__.
 
-  - exactly same performance of `enqueue()` and `dequeue()` as with unsorted array
+- __The smallest value comes out first:__ for `PriorityQueue`, "highest priority" means "smallest".
+
+- For the largest value first, pass a __comparator__ that reverses the order:
+
+  ```java
+  PriorityQueue<Integer> maxFirst = new PriorityQueue<>(Comparator.reverseOrder());
+  ```
 
 ---
-template: pq-ideas
+exclude: true
 
-- __sorted linked list__
---
+## Priority Queues of Objects
 
-  - `enqueue()` - operation can use linear search to find the correct location for the new element
---
+What should come out first when the elements are patients? We tell the priority queue
+by giving it a __comparator__: a function that compares two elements.
 
-  - `dequeue` - operation needs to remove the item with highest
-  priority which is at the front of the list which requires only constant time O(1)
+```java
+class Patient {
+    private String name;
+    private int severity;                    // 1 (minor) ... 5 (critical)
+    ...
+}
 
---
+PriorityQueue<Patient> er = new PriorityQueue<>(
+    (p, q) -> Integer.compare(q.getSeverity(), p.getSeverity())   // higher severity first
+);
 
-- __balanced binary search tree (sorted by priorities__
---
+er.add(new Patient("Ana", 2));
+er.add(new Patient("Ben", 5));
+er.add(new Patient("Cal", 3));
+er.add(new Patient("Dee", 1));
 
-  - `enqueue()` - operation can use standard addition to a balanced BST, this is O(logN)
---
-
-  - `dequeue` - operation needs to locate and remove the _smallest_ or _largest_ element, this is O(logN)
-
---
-
-Objectives
-
-  - we want enqueue and dequeue operations to take approximately the same time
-
-  - we want the time for these operations to be as small as possible
+System.out.println(er.poll() + " " + er.poll() + " " + er.poll() + " " + er.poll());
+                                         // Ben Cal Ana Dee
+```
 
 --
+exclude: true
 
-The balanced binary search tree seems like a good choice, but do we need the total ordering of the elements
-that comes with it?
+.smaller[
+- The comparator returns a __negative__ number if `p` should come out __before__ `q`, a positive number if after,
+  and `0` if they are tied. Comparing `q` to `p` (not `p` to `q`) makes the __larger__ severity come first.
+- Alternatively, `Patient` could implement `Comparable<Patient>`; then `new PriorityQueue<>()` uses its `compareTo`.
+]
+
+---
+
+## How Can a Priority Queue Be Implemented?
+
+We have seen several structures that could store the elements of a priority queue:
+
+| structure | `enqueue` | `dequeue` | `front   ` | why |
+|:-----------|-----------|-----------|---------|:-----|
+| unsorted array | O(1) amortized | O(N) | O(N) | add at the end; search for the highest priority |
+| sorted array | O(N) | O(1) | O(1) | binary search finds the spot, but elements must shift; highest priority kept at the __end__ |
+| unsorted linked list | O(1) | O(N) | O(N) | add at the front; search for the highest priority |
+| sorted linked list | O(N) | O(1) | O(1) | linear search for the spot (no binary search in a list); highest priority at the front |
+| balanced BST | O(logN) | O(logN) | O(logN) | standard add; remove the largest (rightmost) node |
+
+--
+
+__Objectives__
+
+- we want `enqueue` and `dequeue` to take approximately the same time,
+- we want the time for these operations to be as small as possible.
+
+--
+
+The balanced binary search tree seems like a good choice, but do we need the __total ordering__ of the elements
+that comes with it? A priority queue only ever needs the __one__ element with the highest priority.
 
 ---
 
 template: section
 
-# Binary Heap ADT
+# Binary Heap
 ## (Another Type of a Binary Tree)
 
 ---
@@ -214,11 +249,11 @@ value  that is greater than or equal to the value of its children. ]
 
 A max-heap has to maintain two properties:
 
-- __shape property__ the heap has to be a complete binary tree (a complete binary
+- __shape property__ the heap has to be a complete binary tree (a complete binary
 tree is a  binary tree in which every level, except possibly the last, is completely
 filled, and all nodes are as far left as possible),
 
-- __order property__ each node has a value greater than or equal to the values of both of its children.
+- __order property__ each node has a value greater than or equal to the values of both of its children.
 
 --
 .center[
@@ -239,11 +274,11 @@ value  that is smaller than or equal to the value of its children. ]
 
 A min-heap has to maintain two properties:
 
-- __shape property__ the heap has to be a complete binary tree (a complete binary
+- __shape property__ the heap has to be a complete binary tree (a complete binary
 tree is a  binary tree in which every level, except possibly the last, is completely
 filled, and all nodes are as far left as possible),
 
-- __order property__ each node has a value smaller than or equal to the values of both of its children.
+- __order property__ each node has a value smaller than or equal to the values of both of its children.
 
 --
 .center[
@@ -255,6 +290,25 @@ filled, and all nodes are as far left as possible),
 <br/>
 
 The difference between a max-heap and a min-heap comes in their order property.
+
+---
+
+## Complete or Not?
+
+.center[
+<img src="img/13/complete-trees.svg" width="560px" alt="complete and not complete binary trees">
+]
+
+--
+
+- Only the __last__ level may have missing nodes, and the nodes that are there must be __as far left as possible__.
+
+- A complete binary tree with N nodes has height $\lfloor \log_2 N \rfloor$: this is why heap operations are O(log N).
+
+--
+
+- Note: a heap is __not__ a binary search tree. In a max-heap, the left child can be larger than the right child.
+  Only the parent-child order matters.
 
 ---
 
@@ -274,24 +328,23 @@ The difference between a max-heap and a min-heap comes in their order property.
 ## Adding to a Binary Max-Heap
 
 - The add operation is proportional to the height of the tree. Since the tree is a complete
-binary tree, its height is always O(logN).
+binary tree, its height is always O(log N).
 
 --
 name: pq-add
 
 - During the __add__ operation,
   - __add the new node as the last element in the lowest level__ of the tree (this maintains
-    the shape property , but it may violate the order property)
-  - __heapify the tree__, by moving the new node up (swapping with the parent node)
-    until its parent is greater than, or equal to it (this restores the order property)
+    the shape property, but it may violate the order property)
+  - __sift up__ (also called _percolate up_ or _bubble up_): swap the new node with its parent
+    until its parent is greater than, or equal to it, or it becomes the root (this restores the order property)
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-9.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-9.jpg">
 ]
 
 ---
@@ -299,28 +352,7 @@ template: pq-add
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-10.jpg">
-
-]
-
-
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-11.jpg">
-
-]
-
-
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-12.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-10.jpg">
 ]
 
 ---
@@ -328,16 +360,7 @@ template: pq-add
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-13.jpg">
-
-]
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-14.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-11.jpg">
 ]
 
 ---
@@ -345,8 +368,7 @@ template: pq-add
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-15.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-12.jpg">
 ]
 
 ---
@@ -354,38 +376,7 @@ template: pq-add
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-16.jpg">
-
-]
-
-
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-17.jpg">
-
-]
-
-
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-18.jpg">
-
-]
-
-
----
-
-template: pq-add
-
-.center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-19.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-13.jpg">
 ]
 
 ---
@@ -393,58 +384,95 @@ template: pq-add
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-20.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-14.jpg">
 ]
-
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-21.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-15.jpg">
 ]
-
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-22.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-16.jpg">
 ]
-
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-23.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-17.jpg">
 ]
-
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-24.jpg">
-
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-18.jpg">
 ]
-
 
 ---
 
 template: pq-add
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-add-25.jpg">
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-19.jpg">
+]
 
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-20.jpg">
+]
+
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-21.jpg">
+]
+
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-22.jpg">
+]
+
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-23.jpg">
+]
+
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-24.jpg">
+]
+
+---
+
+template: pq-add
+
+.center[
+<img width="700px" alt="adding to a max-heap" src="img/13/pq-add-25.jpg">
 ]
 
 ---
@@ -452,125 +480,118 @@ template: pq-add
 ## Removing from a Binary Max-Heap
 
 - The remove operation is proportional to the height of the tree as well. Since the tree is a complete
-binary tree, its height is always O(logN).
+binary tree, its height is always O(log N).
 
 --
 name: pq-remove
 
 - During the __remove__ operation,
-  - __remove and return the root__ of the tree (but that _leaves a hole_ in the tree
+  - __remove and return the root__ of the tree (but that _leaves a hole_ in the tree)
   - __take the rightmost node from the lowest level of the tree and move it to where the root was__
     (this preserves the shape property, but we need to do some work to restore the order property)
-  - __heapify the tree__ by moving the new root down, swapping with the larger of its children,
-    until we find the position at which both of its children are smaller  (this restores the order property)
+  - __sift down__ (also called _percolate down_): swap the new root with the __larger__ of its children
+    until both of its children are smaller than or equal to it, or it has no children (this restores the order property)
 
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-26.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-26.jpg">
 ]
 
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-27.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-27.jpg">
 ]
 
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-28.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-28.jpg">
 ]
 
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-29.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-29.jpg">
 ]
 
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-30.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-30.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-31.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-31.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-32.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-32.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-33.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-33.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-34.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-34.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-35.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-35.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-36.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-36.jpg">
 ]
 
-
 ---
+
 template: pq-remove
 
 .center[
-<img width="700px" alt="min-heap" src="img/13/pq-remove-37.jpg">
-
+<img width="700px" alt="removing from a max-heap" src="img/13/pq-remove-37.jpg">
 ]
 
 ---
 template: section
 
-# Implementing the Binary Heap ADT
+# Implementing a Binary Heap
 
 ---
 
@@ -581,13 +602,15 @@ template: section
 
 --
 
-- How do we know where the _last position in the lowest level_ is? Moreover, how to we update that
+- How do we know where the _last position in the lowest level_ is? Moreover, how do we update that
 position as we add and remove from the heap?
 
 --
+<br/>
+<br/>
 
-.center[.center80[
-.important[Binary heaps are implemented using arrays, not using binary trees.]
+.center[.center[
+.important[.larger[Binary heaps are implemented using arrays, not using binary trees.]]
 ]]
 
 ---
@@ -598,7 +621,7 @@ name:pq-array
 .left-column2-smaller[.small[
 - We can populate an array with values stored in nodes of a complete binary tree
 by reading them off from the root one level at a time
-(this is breadth first search traversal of a tree).
+(this is a level-order, or breadth-first, traversal of the tree).
 ]]
 
 --
@@ -618,7 +641,7 @@ name: pq-array2
 .left-column2-smaller[.small[
 - This gives us the following properties:
   - the root of a tree is at index 0
-  - if an element is not a root, its parent is at position $(index-1)/2$
+  - if an element is not a root, its parent is at position $(index-1)/2$ (integer division)
   - if an element has a left child, the child is at position $index\times2+1$
   - if an element has a right child, the child is at position $index\times2+2$
 ]]
@@ -640,7 +663,7 @@ template: pq-array2
 
 ---
 template:pq-array
-name: pq-array2
+name: pq-array3
 
 .below-column2[
 
@@ -649,7 +672,7 @@ name: pq-array2
 .left-column2-smaller[.small[
 - Alternatively, we can skip index zero and shift all the elements by 1 towards the end of the array:
   - the root of a tree is at index 1
-  - if an element is not a root, its parent is at position $index/2$
+  - if an element is not a root, its parent is at position $index/2$ (integer division)
   - if an element has a left child, the child is at position $index\times2$
   - if an element has a right child, the child is at position $index\times2+1$
 ]]
@@ -670,28 +693,246 @@ template:pq-array
   (no need to worry about storing extra references) and the _last position at the lowest level_
   is always the last element in that array.
 ]
+
+---
+
+## `add` and Sift Up in Java
+
+A max-heap of `int`s, stored in an array (root at index 0):
+
+```java
+public class MaxHeap {
+    private int[] heap = new int[16];
+    private int size = 0;                          // the heap is in heap[0 ... size-1]
+
+    public void add(int value) {
+        if (size == heap.length) heap = Arrays.copyOf(heap, 2 * size);   // full: grow
+        heap[size] = value;                        // 1. next free spot: shape property OK
+        siftUp(size);                              // 2. move it up: order property OK
+        size++;
+    }
+
+    private void siftUp(int index) {
+        while (index > 0) {
+            int parent = (index - 1) / 2;
+            if (heap[index] <= heap[parent]) break;     // parent is larger or equal: done
+            swap(index, parent);
+            index = parent;                             // keep going from the parent's position
+        }
+    }
+    ...
+}
+```
+
+---
+
+## `remove` and Sift Down in Java
+
+```java
+public int remove() {
+    if (size == 0) throw new NoSuchElementException();
+    int top = heap[0];                             // the largest value is at the root
+    size--;
+    heap[0] = heap[size];                          // 1. move the last element to the root
+    siftDown(0);                                   // 2. move it down: order property OK
+    return top;
+}
+
+private void siftDown(int index) {
+    while (2 * index + 1 < size) {                 // while index has at least one child
+        int child = 2 * index + 1;                 // left child
+        if (child + 1 < size && heap[child + 1] > heap[child])
+            child++;                               // right child is larger: use it instead
+        if (heap[index] >= heap[child]) break;     // larger than both children: done
+        swap(index, child);
+        index = child;                             // keep going from the child's position
+    }
+}
+```
+
+.smaller[Both loops do at most one swap per level of the tree: O(log N). For a min-heap, flip the comparisons.]
+
+---
+exclude: true 
+## Building a Heap from an Array
+
+Given N values in an array, how do we turn them into a heap?
+
+- __N times `add`:__ each `add` is O(log N), so O(N log N) in total.
+
+--
+exclude: true 
+
+- __Bottom-up:__ sift down every node that has children, starting from the __last__ one:
+
+  ```java
+  for (int i = size / 2 - 1; i >= 0; i--)          // last non-leaf down to the root
+      siftDown(i);
+  ```
+
+  `[5, 15, 21, 40, 75, 11, 50]` becomes `[75, 40, 50, 5, 15, 11, 21]`
+
+--
+exclude: true 
+
+.with-pic[
+.text[
+This is only __O(N)__:
+
+- about half of the nodes are leaves: they are skipped,
+- a quarter move down at most 1 level, an eighth at most 2, ...,
+- only the root may move down all the way.
+
+The total is less than N swaps. Java's `PriorityQueue` uses this method when you create it from a collection:
+`new PriorityQueue<>(list)`.
+]
+.pic[<img src="img/13/build-heap.svg" width="330px" alt="cost of building a heap">]
+]
+
 ---
 template: section
 
 # Priority Queues using Heaps
+
 ---
 
 ## Priority Queues using Heaps
 
-- Binary heaps are used for efficient implementation of priority queues.
+Binary heaps are the standard way to implement priority queues. Each operation maps
+directly to a heap operation (using a max-heap when larger numbers mean higher priority):
+
+| priority queue | heap | time |
+|----------------|------|------|
+| `enqueue(element)` | add as the last element, then sift up | O(log N) |
+| `dequeue()` | remove the root, move the last element to the root, then sift down | O(log N) |
+| `front()` | look at the root | O(1) |
+
+--
+
+Compared to the other options:
+
+| structure | `enqueue` | `dequeue` | `front` |
+|-----------|-----------|-----------|---------|
+| unsorted array / list | O(1) | O(N) | O(N) |
+| sorted array / list | O(N) | O(1) | O(1) |
+| balanced BST | O(log N) | O(log N) | O(log N) |
+| __binary heap__ | __O(log N)__ | __O(log N)__ | __O(1)__ |
+
+--
+
+The heap is __simpler__ than a balanced BST: no rotations, no references, just an array and two loops.
+It only keeps the order that a priority queue needs.
 
 ---
+name: pq_in_Java
 
 ## Java Libraries Implementation of a Priority Queue
 
-Java implements a heap based priority queue in the class PriorityQueue<E>,
-see  https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/PriorityQueue.html for details.
-You should also take a look at the actual implementation of this class
-(this can be downloaded with the source code for JDK).
+- Java implements a heap-based priority queue in the class `PriorityQueue<E>`,
+  see https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/PriorityQueue.html for details.
+  You should also take a look at the actual implementation of this class
+  (it comes with the source code for the JDK).
 
-The method names are slightly different than what we have been using.
-The enqueue operation is provided by add(E element) method and the dequeue operation
-is provided by poll() method.
+- `add` (`offer`) and `poll` are O(log N), `peek` and `size` are O(1).
+
+- __Java's `PriorityQueue` is a min-heap:__ `poll()` returns the __smallest__ element.
+  For a max-heap, pass a comparator: `new PriorityQueue<>(Comparator.reverseOrder())`.
+
+---
+template: pq_in_Java
+
+
+__What do you think will be printed?__
+
+
+```java
+PriorityQueue<Integer> pq = new PriorityQueue<>();
+for (int x : new int[]{30, 75, 11, 50, 21}) 
+    pq.add(x);
+System.out.println(pq);    
+```
+
+---
+template: pq_in_Java
+
+
+__What do you think will be printed?__
+
+
+```java
+PriorityQueue<Integer> pq = new PriorityQueue<>();
+for (int x : new int[]{30, 75, 11, 50, 21}) 
+    pq.add(x);
+System.out.println(pq);      // [11, 21, 30, 75, 50]   not sorted!
+```
+
+- printing (or iterating over) a `PriorityQueue` shows the __array__ of the heap, not the elements in priority order
+
+---
+
+## Equal Priorities
+
+A heap does __not__ keep the order of arrival for elements with the same priority.
+Eight patients, all with severity 3, arriving as `P0, P1, ..., P7`:
+
+```java
+// compare by severity only
+...                                          // poll() order: P0 P7 P6 P5 P4 P3 P2 P1
+```
+
+--
+
+The usual fix: give each element an __arrival number__ and use it to break ties:
+
+```java
+PriorityQueue<Patient> er = new PriorityQueue<>(
+    Comparator.comparingInt(
+              Patient::getSeverity).reversed()           // higher severity first,
+              .thenComparingLong(Patient::getArrival)    // then earlier arrival first
+);
+                                            // poll() order: P0 P1 P2 P3 P4 P5 P6 P7
+```
+
+--
+
+.smaller[Java's documentation says it directly: if several elements are tied for the head of the queue,
+"ties are broken arbitrarily". If order of arrival matters (an ER, a printer queue), break ties yourself.]
+
+--
+
+__Challenge__ 
+
+Can you figure out __why__ the order without breaking ties by arrival time would be 
+`P0 P7 P6 P5 P4 P3 P2 P1`? 
+
+---
+exclude: true
+
+## Where Are Heaps Used?
+
+- __operating systems:__ deciding which process runs next,
+- __simulations:__ processing events in order of their time (the next event is the one with the smallest time),
+- __shortest paths:__ map and navigation software finds routes with Dijkstra's algorithm,
+  which repeatedly takes the closest unvisited place out of a priority queue,
+- __top-k:__ the 10 largest values out of millions, using a heap of size 10 (see below),
+- __merging__ many sorted lists or files: a heap holds the next element of each list,
+- __sorting:__ heap sort (next).
+
+--
+exclude: true
+
+__Top-k with a min-heap:__ keep the k largest values seen so far; the smallest of them is at the root.
+
+```java
+PriorityQueue<Integer> top = new PriorityQueue<>();     // min-heap
+for (int x : values) {
+    top.add(x);
+    if (top.size() > 3) top.poll();                     // drop the smallest: keep the 3 largest
+}
+// values 42, 7, 93, 15, 68, 23, 81, 4, 56  -->  top holds 68, 81, 93
+```
+
+O(N log k) time and only O(k) extra memory, even for a huge stream of values.
 
 ---
 
@@ -701,20 +942,38 @@ template: section
 
 ---
 
-template: breakout
 
-## Using binary heaps to sort
+## Heap Sort
 
-Assume that you have data stored in a binary max-heap or a binary min-heap.
+Sorting an array in increasing order, using a __max-heap__ built inside the same array:
 
-Suggest an algorithm that uses the heap to produce a sorted collection.
+1. __build a max-heap__ from the array: this can be done in O(N) time ,
+
+2. repeat N-1 times: __swap__ the root (the largest remaining value) with the last element of the heap,
+   shrink the heap by one, and __sift down__ the new root: O(log N) each.
+
+--
+
+```
+  [ 75 40 50  5 15 11 21 ]          heap: everything
+  [ 50 40 21  5 15 11 | 75 ]        75 is in its final place
+  [ 40 15 21  5 11 | 50 75 ]        50 is in its final place
+  ...
+  [ 5 | 11 15 21 40 50 75 ]         sorted
+```
+
+--
+
+- __O(N log N)__ time in the worst case, and __in place__ (no extra array),
+- __not stable__: equal values may change their relative order,
+- in practice usually a bit slower than quicksort and merge sort.
+  
 
 ---
 
 template:section
 
 # Examples and Things to Think About
-
 
 ---
 
@@ -729,6 +988,27 @@ template:section
 -----
 
 - Repeat the above, but using a min-heap, not a max-heap.
+
+???
+
+Array form of the heap (root first). Sift up stops when the parent is >= (max-heap) or <= (min-heap);
+sift down swaps with the left child when both children are equal.
+
+Max-heap after all adds: [50, 40, 45, 25, 32, 30, 35, 12, 5, 11, 30, 27, 4, 24]
+
+- remove 50: [45, 40, 35, 25, 32, 30, 24, 12, 5, 11, 30, 27, 4]
+- remove 45: [40, 32, 35, 25, 30, 30, 24, 12, 5, 11, 4, 27]
+- remove 40: [35, 32, 30, 25, 30, 27, 24, 12, 5, 11, 4]
+- remove 35: [32, 30, 30, 25, 11, 27, 24, 12, 5, 4]
+- remove 32: [30, 25, 30, 12, 11, 27, 24, 4, 5]
+
+Min-heap after all adds: [4, 11, 5, 12, 30, 27, 24, 32, 25, 40, 30, 45, 35, 50]
+
+- remove 4: [5, 11, 24, 12, 30, 27, 50, 32, 25, 40, 30, 45, 35]
+- remove 5: [11, 12, 24, 25, 30, 27, 50, 32, 35, 40, 30, 45]
+- remove 11: [12, 25, 24, 32, 30, 27, 50, 45, 35, 40, 30]
+- remove 12: [24, 25, 27, 32, 30, 30, 50, 45, 35, 40]
+- remove 24: [25, 30, 27, 32, 40, 30, 50, 45, 35]
 
 ---
 
@@ -747,6 +1027,13 @@ values marked with ... are empty locations in the array representing the heap.]
 
 - [12, 43, 35, 44, 56, 65, 53, 50, 67, 89, 72, 78, 90, 88, ..., ..., ..., ..., ..., ...]
 
+???
+
+1. Neither. It is almost a max-heap, but 10 (index 5) has a child 17 (index 11).
+2. Min-heap.
+3. Max-heap.
+4. Min-heap.
+
 ---
 
 ## Heap Stats
@@ -761,17 +1048,86 @@ values marked with ... are empty locations in the array representing the heap.]
 
   (assume that the root is stored at index 0).
 
+???
+
+- 4 levels: at least 8 values (levels 1-3 full = 7, plus 1 on the last level), at most 15.
+- 18 values: the smallest value is at index 0.
+  The largest value is in a leaf: the leaves are at indexes 9 to 17 (index 8 is the parent of 17).
+
 ---
+
+## Practice: Predict the Output
+
+```java
+PriorityQueue<String> pq = new PriorityQueue<>();
+pq.add("pear");  
+pq.add("fig");  
+pq.add("kiwi");  
+pq.add("apple");
+
+System.out.println(pq.peek());
+System.out.println(pq.poll() + " " + pq.poll());
+System.out.println(pq.size());
+```
+
+```java
+PriorityQueue<Integer> max = new PriorityQueue<>(Comparator.reverseOrder());
+for (int x : new int[]{4, 9, 2, 9, 7}) 
+   max.add(x);
+while (!max.isEmpty()) System.out.print(max.poll() + " ");
+```
+???
+
+1. apple / apple fig / 2 / 9 9 7 4 2
+   (Strings are compared alphabetically, smallest first; the second queue is a max-heap, duplicates both come out.)
+
+---
+
 ## Finding Median
 
 Given a set of values, suggest an algorithm for finding a median of these values. Your algorithm should use a min- or a max-heap.
 
+--
+
+.smaller[__Hint:__ what if you keep the smaller half of the values in one heap and the larger half in another?
+Which kind of heap should each one be, and where would the median be?]
+
+???
+
+Two heaps: a max-heap with the smaller half and a min-heap with the larger half, sizes differ by at most 1.
+Add each value to the right heap, then move the root of the bigger heap to the other if they get unbalanced.
+The median is the root of the bigger heap (or the average of both roots if they have the same size).
+Each new value: O(log N); median at any time: O(1).
+
+(Simpler, one heap: build a max-heap and remove (N-1)/2 values; the next root is the median. O(N log N).)
+
+
+---
+## Finding Top k Largest Values 
+
+Given a large number of value (could be millions) find the k=10 largest ones. 
+
+
+--
+
+- __Hint1:__ how can you use a max-heap to do this?
+
+- __Hint2:__ could you use a  much smaller heap (with only k elements) if you used a min-heap? 
 
 
 
+???
 
-</optgroup>
+__Top-k with a min-heap:__ keep the k largest values seen so far; the smallest of them is at the root.
 
+```java
+PriorityQueue<Integer> top = new PriorityQueue<>();     // min-heap
+for (int x : values) {
+    top.add(x);
+    if (top.size() > 3) top.poll();                     // drop the smallest: keep the 3 largest
+}
+// values 42, 7, 93, 15, 68, 23, 81, 4, 56  -->  top holds 68, 81, 93
+```
 
 
     </textarea>
